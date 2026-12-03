@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python algusest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kannatlik õpetaja, kes laseb ise teha – selge, soe, ilma lärmita
+   IDEA: ruuduline töövihik, mille kõrval on Thonny-laadne redaktor
+   PICTURE: töötav koodiredaktor koos väljundi ja testitulemustega
+   COLOUR+TYPE: Pythoni sinine riba ja navigeerimine, paberivalge, kollane aktsent; Outfit / Source Sans 3 / JetBrains Mono
+   LAYOUT: moodulite loend vasakul, sisu paremal; ülesandes on tekst ja redaktor kõrvuti, alla 1100px üksteise all */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f3ea,#0e1620);--ink:light-dark(#15212d,#e4ebf2);--mut:light-dark(#5a6774,#97a6b5);
+--line:light-dark(#d9d4c2,#253445);--card:light-dark(#ffffff,#142130);--grid:light-dark(#e9e5d6,#132030);
+--band:light-dark(#1f4466,#0f2538);--blue:light-dark(#2b5b84,#7db3e3);--yel:#ffd43b;--yelink:#3a2f00;
+--ok:light-dark(#1d7448,#5fd39a);--okbg:light-dark(#e3f4ea,#12301f);--bad:light-dark(#b3261e,#ff8f86);--badbg:light-dark(#fbe7e4,#3a1714);
+--edbg:light-dark(#fffdf5,#0b1520);--edgut:light-dark(#f1ede0,#0f1b28);
+--tk:light-dark(#8a2bb5,#d19bf2);--ts:light-dark(#1d7448,#9ad7a0);--tb:light-dark(#2b5b84,#82b4ff);--tn:light-dark(#b45309,#f6a06b);--tc:light-dark(#8b9098,#6c7d90);
+--hf:Outfit,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--es:14.5px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+code{font-family:var(--mono);font-size:.88em;background:light-dark(#efe9d3,#1c2c3e);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+code,pre,textarea,input,.con,.gut{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+/* päis */
+header{background:var(--band);color:#fff;padding:22px max(4vw,16px) 20px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.01em}
+.caret{display:inline-block;width:.42em;height:.9em;background:var(--yel);margin-left:6px;vertical-align:-.05em;animation:bl 1.1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}@media(prefers-reduced-motion:reduce){.caret{animation:none}}
+header p{margin:4px 0 0;color:#c9d8e6;font-size:15px}
+.hstat{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.1);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#f0b429}.pill.on .dot{background:#5fd39a}.pill.err .dot{background:#ff8f86}
+.prog{min-width:180px}.prog b{font:700 22px var(--hf)}.prog span{font-size:14px;color:#c9d8e6}
+.bar{height:8px;background:rgba(255,255,255,.16);border-radius:9px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--yel);border-radius:9px;transition:width .4s}
+/* raam */
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1500px;margin:0 auto}
+nav{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+nav a{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;color:var(--ink);text-decoration:none;min-height:44px;font-size:15.5px;line-height:1.25}
+nav a:hover{background:light-dark(#ece7d6,#17283a)}
+nav a.act{background:var(--band);color:#fff}
+nav .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--hf);background:light-dark(#e4dfcc,#1d3042)}
+nav a.act .n{background:var(--yel);color:var(--yelink)}
+nav a.full .n{background:var(--ok);color:#fff}
+nav small{font-size:12.5px;color:var(--mut);white-space:nowrap}nav a.act small{color:#c9d8e6}
+nav hr{border:0;border-top:1px solid var(--line);margin:12px 6px}
+.reset{margin:14px 6px 0;background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:8px 10px;font-size:13.5px;min-height:40px;width:calc(100% - 12px)}
+main{padding:28px max(3.5vw,16px) 64px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+.mh{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-bottom:16px}
+.mh h2{font-size:clamp(26px,3.2vw,36px)}.mh span{color:var(--mut);font-size:14.5px}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;width:max-content;max-width:100%;overflow-x:auto;margin-bottom:22px}
+.tabs button{border:0;background:none;color:var(--ink);padding:9px 16px;border-radius:9px;min-height:42px;white-space:nowrap;font-weight:600;font-size:15px}
+.tabs button.act{background:var(--band);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,28px)}
+/* teooria */
+.th{max-width:860px}.th h3{font-size:22px;margin:30px 0 10px}.th h3:first-child{margin-top:0}.th p{margin:10px 0;max-width:70ch}
+.th ul,.th ol,.task ul,.task ol{padding-left:22px;margin:8px 0}.th li,.task li{margin:4px 0}
+table{border-collapse:collapse;margin:12px 0;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:7px 14px 7px 0;text-align:left;vertical-align:top}th{font-weight:700;font-size:14px;color:var(--mut)}
+.note{background:light-dark(#fff6cc,#2b2610);border:1px solid light-dark(#f0d46a,#5a4c12);border-radius:10px;padding:10px 14px;margin:14px 0;max-width:72ch}
+pre.code,pre.out{background:var(--edbg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:var(--es)/1.55 var(--mono);margin:12px 0;position:relative;tab-size:4}
+pre.code code{background:none;padding:0;font-size:inherit}
+pre.out{background:light-dark(#f2f0e8,#0a121b);color:var(--mut)}
+.tryb{display:block;margin:-6px 0 14px auto;background:none;border:1px solid var(--line);color:var(--blue);border-radius:8px;padding:5px 12px;font-size:14px;font-weight:600;min-height:36px}
+.k{color:var(--tk);font-weight:600}.s{color:var(--ts)}.b{color:var(--tb)}.nn{color:var(--tn)}.c{color:var(--tc);font-style:italic}
+/* küsimused */
+.qs{display:grid;gap:16px;max-width:860px}
+.qscore{font:700 18px var(--hf);margin-bottom:12px}
+.q .qt p{margin:0 0 8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px}
+.opt{text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);min-height:46px}
+.opt pre{margin:0;font:14px/1.45 var(--mono);white-space:pre-wrap}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.good{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt:disabled{cursor:default}
+.qex{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--bg);font-size:15.5px}.qex p{margin:4px 0}
+.qex b.v{display:block;font-family:var(--hf)}
+/* ülesanded */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px 6px 10px;min-height:40px;font-size:14.5px;display:inline-flex;gap:8px;align-items:center}
+.chip i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
+.chip.act{border-color:var(--band);background:var(--band);color:#fff}.chip.act i{background:var(--yel);border-color:var(--yel);color:var(--yelink)}.chip.ok i{background:var(--ok);border-color:var(--ok);color:#fff}
+.exg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bdg{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.bdg.par{background:var(--yel);color:var(--yelink)}.bdg.kir{background:var(--band);color:#fff}.bdg.ex{border:1px solid var(--line);color:var(--mut);font-weight:600}
+.task h3{font-size:24px;margin-bottom:6px}.task p{margin:8px 0}
+.hint{margin-top:10px;padding:10px 14px;border-left:0;border-radius:10px;background:light-dark(#eef4fa,#14283b)}.hint p{margin:2px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600;font-size:15px}
+.btn.run{background:var(--band);color:#fff;border-color:var(--band)}.btn.chk{background:var(--yel);color:var(--yelink);border-color:var(--yel)}
+.btn:disabled{opacity:.5;cursor:default}
+.lbl{font-size:13.5px;font-weight:700;color:var(--mut);margin:14px 0 5px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lbl span{font-weight:400}
+.help{font-size:14px;color:var(--mut);margin:-2px 0 6px;max-width:70ch}.help code{font-size:.9em}
+nav .save{font-size:12.5px;color:var(--mut);margin:10px 8px 0;line-height:1.4}
+nav .ext{font-size:12px;opacity:.7}
+textarea.plain{width:100%;font:15px/1.5 var(--mono);background:var(--edbg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;resize:vertical;min-height:64px}
+input.fname{font:15px var(--mono);background:var(--edbg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:38px}
+/* redaktor */
+.ed{display:grid;grid-template-columns:auto minmax(0,1fr);background:var(--edbg);border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.ed:focus-within{border-color:var(--blue)}
+.gut{background:var(--edgut);color:var(--tc);font:var(--es)/1.55 var(--mono);padding:12px 8px 12px 10px;text-align:right;user-select:none;min-width:42px}
+.gut div.e{color:#fff;background:var(--bad);border-radius:4px;padding:0 3px}
+.edw{position:relative}
+.edw pre,.edw textarea{margin:0;border:0;padding:12px 14px;font:var(--es)/1.55 var(--mono);white-space:pre;tab-size:4;letter-spacing:0;word-spacing:0}
+.edw pre{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:var(--ink)}
+.edw textarea{position:relative;display:block;width:100%;background:transparent;color:transparent;caret-color:var(--ink);resize:none;overflow-x:auto;overflow-y:hidden;outline:none;min-height:150px}
+.edw textarea::selection{background:light-dark(rgba(43,91,132,.25),rgba(125,179,227,.3));color:transparent}
+.con{background:light-dark(#18232e,#070d14);color:#e8eef4;border-radius:12px;padding:12px 14px;font:14px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:90px;max-height:420px;overflow:auto;margin:0}
+.con .dim{color:#8ea1b4}
+.errbox{margin-top:10px;border-radius:10px;padding:10px 14px;background:var(--badbg);border:1px solid var(--bad)}.errbox b{color:var(--bad)}.errbox p{margin:4px 0}
+.res{margin-top:12px;display:grid;gap:8px}
+.tr{border-radius:10px;padding:9px 12px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.tr.ok{border-color:var(--ok);background:var(--okbg)}.tr.no{border-color:var(--bad);background:var(--badbg)}
+.tr b{font-family:var(--hf)}.tr pre{margin:6px 0 0;font:13.5px/1.45 var(--mono);white-space:pre-wrap;max-height:160px;overflow:auto;color:var(--mut)}
+.win{border-radius:12px;padding:14px 16px;background:var(--ok);color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.win b{font:700 19px var(--hf)}.win .btn{background:#fff;color:#14502f;border-color:#fff}
+.warn{margin-top:10px;border-radius:10px;padding:10px 14px;background:light-dark(#fff6cc,#2b2610);border:1px solid light-dark(#f0d46a,#5a4c12);font-size:15px}
+.sol pre{margin:8px 0}
+.fout{margin-top:10px}.fout pre{margin:4px 0 0}
+.fail{padding:14px;border-radius:12px;background:var(--badbg);border:1px solid var(--bad);margin-bottom:16px}
+.muted{color:var(--mut);font-size:14.5px}
+@media(max-width:1100px){.exg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}
+ nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;gap:6px;padding:10px 12px}
+ nav a{grid-template-columns:30px auto;flex:none}nav a small,nav hr{display:none}.reset{display:none}}
+@media(max-width:600px){:root{--es:16px}main{padding-top:18px}table{font-size:14px}header{padding-top:16px}}
+code,pre,textarea,input,.con,.gut,.edw pre,.edw textarea,pre.code,pre.out,.opt pre{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Python algusest<span class="caret"></span></h1><p>HKI5025.HK Programmeerimise alused · harjutuskeskkond</p></div>
+ <div class="hstat"><span class="pill" id="pyst"><i class="dot"></i><span>Laen Pythonit…</span></span>
+  <div class="prog"><b id="pdone">0</b> <span id="ptot">/ 0 ülesannet lahendatud</span><div class="bar"><i id="pbar" style="width:0"></i></div></div></div>
+</header>
+<div class="wrap"><nav id="nav" aria-label="Moodulid"></nav><main id="main"><p class="muted">Laen…</p></main></div>
+
+<script type="text/x-python" id="runner">
+import sys, io, os, json, traceback
+
+class _Valjund:
+    def __init__(self):
+        self.osad = []
+        self.puhas = []
+        self.n = 0
+    def write(self, s, puhas=True):
+        s = str(s)
+        self.n += len(s)
+        if self.n > 100000:
+            raise RuntimeError("VÄLJUND_LIIGA_PIKK")
+        self.osad.append(s)
+        if puhas:
+            self.puhas.append(s)
+        return len(s)
+    def flush(self):
+        pass
+
+def _puhasta():
+    for f in os.listdir("."):
+        if os.path.isfile(f):
+            os.remove(f)
+
+def _kaivita(kood, sisend):
+    sisend = [str(x) for x in sisend]
+    v = _Valjund()
+    pos = [0]
+    def _input(prompt=""):
+        v.write(str(prompt), False)
+        if pos[0] >= len(sisend):
+            v.write("\n", False)
+            raise EOFError("SISEND_OTSAS")
+        rida = sisend[pos[0]]
+        pos[0] += 1
+        v.write(rida + "\n", False)
+        return rida
+    g = {"__name__": "__main__", "input": _input}
+    vana = (sys.stdout, sys.stderr)
+    sys.stdout = v
+    sys.stderr = v
+    viga = None
+    try:
+        exec(compile(kood, "sinu_kood.py", "exec"), g)
+    except SystemExit:
+        pass
+    except SyntaxError as e:
+        viga = {"tyyp": type(e).__name__, "rida": e.lineno, "teade": str(e.msg)}
+    except BaseException as e:
+        rida = None
+        for fr in traceback.extract_tb(e.__traceback__):
+            if fr.filename == "sinu_kood.py":
+                rida = fr.lineno
+        viga = {"tyyp": type(e).__name__, "rida": rida, "teade": str(e)}
+    finally:
+        sys.stdout, sys.stderr = vana
+    for val in list(g.values()):
+        if isinstance(val, io.IOBase):
+            try:
+                val.close()
+            except Exception:
+                pass
+    failid = {}
+    for f in os.listdir("."):
+        if os.path.isfile(f):
+            try:
+                with open(f, encoding="utf-8") as fh:
+                    failid[f] = fh.read()[:20000]
+            except Exception:
+                pass
+    return json.dumps({"valjund": "".join(v.osad), "puhas": "".join(v.puhas), "viga": viga, "failid": failid})
+</script>
+<script type="text/x-worker" id="wsrc">
+const IDX = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+let py;
+self.addEventListener("securitypolicyviolation", () => postMessage({ t: "fail", msg: "csp" }));
+const ready = (async () => {
+  importScripts(IDX + "pyodide.js");
+  py = await loadPyodide({ indexURL: IDX });
+  py.runPython(RUNNER);
+  postMessage({ t: "ready" });
+})();
+ready.catch(e => postMessage({ t: "fail", msg: String((e && e.message) || e) }));
+onmessage = async (e) => {
+  const d = e.data;
+  try { await ready; } catch (_) { return; }
+  try {
+    py.runPython("_puhasta()");
+    for (const n in (d.files || {})) py.FS.writeFile(n, d.files[n]);
+    const f = py.globals.get("_kaivita");
+    const inp = py.toPy(d.inputs || []);
+    const r = f(d.code, inp);
+    inp.destroy(); f.destroy();
+    postMessage(Object.assign({ t: "res", id: d.id }, JSON.parse(r)));
+  } catch (err) {
+    postMessage({ t: "res", id: d.id, valjund: "", puhas: "", viga: { tyyp: "Sisemine", teade: String(err) }, failid: {} });
+  }
+};
+</script>
+<script>
+{
+const DATA = /*DATA*/null;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ALL = DATA.flatMap(m => m.ex);
+
+/* ---------- salvestus ---------- */
+const KEY = "pyalgus-v1";
+let S = { done: {}, code: {}, quiz: {}, tab: {}, exi: {}, sand: "", sandIn: "", last: "m1" };  // vt ka fresh()
+try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v) S = Object.assign(S, v); } catch (e) {}
+let saveT = null;
+const fresh = () => ({ done: {}, code: {}, quiz: {}, tab: {}, exi: {}, sand: "", sandIn: "", last: "m1" });
+const clone = o => JSON.parse(JSON.stringify(o));
+S = Object.assign(fresh(), S);
+let base = clone(S);                      // seis, mis on viimati salvestiga kokku viidud
+const OBJ = ["done", "code", "quiz", "tab", "exi"], SCAL = ["sand", "sandIn", "last"];
+/* kanna selle vahelehe muudatused (base -> S) üle teise seisu peale; teiste vahelehtede muudatused jäävad alles */
+function mine(target) {
+  const t = Object.assign(fresh(), clone(target || fresh()));
+  for (const k of OBJ) {
+    const b = base[k] || {}, c = S[k] || {};
+    for (const x in c) if (JSON.stringify(c[x]) !== JSON.stringify(b[x])) t[k][x] = c[x];
+    for (const x in b) if (!(x in c)) delete t[k][x];
+  }
+  for (const k of SCAL) if (S[k] !== base[k]) t[k] = S[k];
+  return t;
+}
+function stored() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+function flush() {
+  clearTimeout(saveT); saveT = null;
+  const m = mine(stored());
+  try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {}
+  S = m; base = clone(m);
+}
+function save() { clearTimeout(saveT); saveT = setTimeout(flush, 250); }
+window.addEventListener("pagehide", () => { if (saveT) flush(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && saveT) flush(); });
+/* teine vahekaart salvestas: võta selle seis üle, säilitades selle vahelehe salvestamata muudatused */
+window.addEventListener("storage", e => {
+  if (e.key !== KEY) return;
+  let n; try { n = JSON.parse(e.newValue || "null") || fresh(); } catch (_) { return; }
+  S = mine(n); base = clone(Object.assign(fresh(), n));
+  renderNav();
+});
+const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+function openSand() {
+  flush();
+  if (inFrame) { location.hash = "liivakast"; return; }
+  const a = document.createElement("a"); a.href = location.href.split("#")[0] + "#liivakast"; a.target = "_blank"; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- süntaksi esiletõst ---------- */
+const KW = new Set("and as assert break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield".split(" "));
+const BI = new Set("print input int float str len range list round abs open bool tuple type sum max min sorted enumerate zip math".split(" "));
+const RE = /(#[^\n]*)|((?:[fFrRbB]{1,2})?(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?))|([A-Za-z_À-ɏ][\wÀ-ɏ]*)|(\d+(?:\.\d+)?)/g;
+function hl(src) {
+  let o = "", last = 0, m; RE.lastIndex = 0;
+  while ((m = RE.exec(src))) {
+    o += esc(src.slice(last, m.index));
+    const t = m[0]; let c = null;
+    if (m[1]) c = "c"; else if (m[2]) c = "s"; else if (m[3]) c = KW.has(t) ? "k" : BI.has(t) ? "b" : null; else if (m[4]) c = "nn";
+    o += c ? '<span class="' + c + '">' + esc(t) + "</span>" : esc(t);
+    last = RE.lastIndex;
+  }
+  return o + esc(src.slice(last));
+}
+
+/* ---------- redaktor ---------- */
+function makeEditor(host, code, onChange, onRun) {
+  host.innerHTML = '<div class="ed"><div class="gut"></div><div class="edw"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Koodiredaktor"></textarea></div></div>';
+  const ta = $("textarea", host), pre = $("pre", host), gut = $(".gut", host);
+  let errLine = 0;
+  ta.value = code;
+  function sync() {
+    const v = ta.value;
+    pre.innerHTML = hl(v) + (v.endsWith("\n") || v === "" ? " " : "");
+    const n = v.split("\n").length;
+    let g = ""; for (let i = 1; i <= n; i++) g += '<div' + (i === errLine ? ' class="e"' : "") + ">" + i + "</div>";
+    gut.innerHTML = g;
+    ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 4) + "px";
+    pre.scrollLeft = ta.scrollLeft;
+  }
+  function ins(t) {
+    ta.focus();
+    let ok = false;
+    try { ok = document.execCommand("insertText", false, t); } catch (e) {}
+    if (!ok) { ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, "end"); sync(); onChange && onChange(ta.value); }
+  }
+  function lineStart(p) { return ta.value.lastIndexOf("\n", p - 1) + 1; }
+  ta.addEventListener("input", () => { errLine = 0; sync(); onChange && onChange(ta.value); });
+  ta.addEventListener("scroll", () => { pre.scrollLeft = ta.scrollLeft; });
+  ta.addEventListener("keydown", e => {
+    const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); onRun && onRun(); return; }
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const ls = lineStart(a);
+      if (a === b && !e.shiftKey) { ins("    "); return; }
+      let le = v.indexOf("\n", b - (b > a && v[b - 1] === "\n" ? 1 : 0)); if (le < 0) le = v.length;
+      const block = v.slice(ls, le);
+      const nb = e.shiftKey ? block.replace(/^ {1,4}/gm, "") : block.replace(/^/gm, "    ");
+      ta.setSelectionRange(ls, le); ins(nb); ta.setSelectionRange(ls, ls + nb.length);
+      return;
+    }
+    if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      const ls = lineStart(a), line = v.slice(ls, a);
+      let ind = (line.match(/^ */) || [""])[0];
+      if (/:\s*(#.*)?$/.test(line)) ind += "    ";
+      ins("\n" + ind); return;
+    }
+    if (e.key === "Backspace" && a === b && a > 0) {
+      const ls = lineStart(a), before = v.slice(ls, a);
+      if (before.length >= 4 && /^ +$/.test(before)) { e.preventDefault(); const k = before.length % 4 || 4; ta.setSelectionRange(a - k, a); ins(""); }
+    }
+  });
+  sync();
+  return {
+    get: () => ta.value,
+    set: v => { ta.value = v; errLine = 0; sync(); onChange && onChange(v); },
+    mark: n => { errLine = n || 0; sync(); },
+    focus: () => ta.focus()
+  };
+}
+
+/* ---------- Python (Pyodide töölõimes) ---------- */
+const PY = { w: null, ready: null, cb: {}, id: 0, state: "laen" };
+function pyStatus(state, txt) {
+  PY.state = state; const p = $("#pyst");
+  p.className = "pill" + (state === "ok" ? " on" : state === "err" ? " err" : "");
+  $("span", p).textContent = txt;
+}
+function startPy() {
+  pyStatus("laen", "Laen Pythonit…");
+  const src = "const RUNNER = " + JSON.stringify($("#runner").textContent) + ";\n" + $("#wsrc").textContent;
+  const w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+  PY.w = w;
+  PY.ready = new Promise((res, rej) => {
+    w.onmessage = e => {
+      const d = e.data;
+      if (d.t === "ready") { clearTimeout(PY.lt); pyStatus("ok", "Python valmis"); res(); }
+      else if (d.t === "fail") { clearTimeout(PY.lt); PY.why = d.msg; pyStatus("err", d.msg === "csp" ? "Python ei tööta selles vaates" : "Python ei laadinud"); rej(new Error(d.msg)); }
+      else if (d.t === "res") { const f = PY.cb[d.id]; delete PY.cb[d.id]; if (f) f(d); }
+    };
+    w.onerror = e => { clearTimeout(PY.lt); pyStatus("err", "Python ei laadinud"); rej(new Error(e.message || "worker")); };
+    PY.lt = setTimeout(() => { PY.why = PY.why || "aeg"; pyStatus("err", "Python ei laadinud"); rej(new Error("aeg")); }, 90000);
+  });
+  PY.ready.catch(() => {});
+}
+async function runPy(code, inputs, files) {
+  await PY.ready;
+  return new Promise(res => {
+    const id = ++PY.id;
+    const timer = setTimeout(() => {
+      delete PY.cb[id]; PY.w.terminate(); startPy();
+      res({ valjund: "", puhas: "", viga: { tyyp: "Timeout" }, failid: {} });
+    }, 8000);
+    PY.cb[id] = d => { clearTimeout(timer); res(d); };
+    PY.w.postMessage({ id, code, inputs, files });
+  });
+}
+
+/* ---------- vead eesti keeles ---------- */
+const ERR = {
+  SyntaxError: "Süntaksiviga: Python ei saa sellest reast aru. Kontrolli sulge, jutumärke, komasid ja koolonit (:) rea lõpus pärast if, for, while ja def.",
+  IndentationError: "Taandeviga: pärast koolonit peab plokk olema taandatud (4 tühikut) ja sama ploki read peavad olema ühe joonega.",
+  TabError: "Taandeviga: tühikud ja tabulaatorid on segamini.",
+  NameError: "Nimeviga: sellist nime ei ole olemas. Võib-olla on muutuja nimes kirjaviga või kasutad muutujat enne, kui oled sellele väärtuse andnud.",
+  UnboundLocalError: "Funktsiooni sees kasutatakse muutujat enne, kui sellele on väärtus antud.",
+  TypeError: "Tüübiviga: tehe on vale tüüpi andmetega, näiteks string + arv. Kas unustasid int() või float()? Või tagastab funktsioon None, sest return puudub?",
+  ValueError: "Väärtuse viga: teisendus ebaõnnestus, näiteks int(\"abc\"), int(\"3.5\") või float(\"Nimi\"). Kas faili päis jäi vahele jätmata?",
+  ZeroDivisionError: "Jagamine nulliga. Enne jagamist kontrolli, et jagaja ei ole 0.",
+  IndexError: "Indeks on piiridest väljas. Kui listis on n elementi, on indeksid vahemikus 0 kuni n−1. Kontrolli ka tühje ridu ja split() eraldajat.",
+  KeyError: "Võtit ei leitud.",
+  AttributeError: "Sellel väärtusel ei ole sellist meetodit. Kontrolli nime ja tüüpi.",
+  FileNotFoundError: "Faili ei leitud. Kontrolli, et failinimi oleks täpselt sama (ka laiend .txt).",
+  EOFError: "input() küsis rohkem andmeid, kui Sisend kastis on ridu. Lisa sisendisse ridu (üks rida = üks input()).",
+  RecursionError: "Funktsioon kutsub ennast liiga palju kordi välja.",
+  Timeout: "Programm töötas üle 8 sekundi ja katkestati. Tõenäoliselt on tegemist lõputu tsükliga: kas while-tingimus muutub kunagi vääraks?",
+  Sisemine: "Keskkonna sisemine viga. Proovi uuesti."
+};
+function errInfo(v) {
+  if (!v) return null;
+  let msg = ERR[v.tyyp] || "Programm peatus veaga.";
+  if (v.tyyp === "RuntimeError" && v.teade === "VÄLJUND_LIIGA_PIKK") msg = "Programm trükkis liiga palju (üle 100 000 märgi) ja katkestati. Tõenäoliselt on tegemist lõputu tsükliga.";
+  const raw = v.teade && !/^(SISEND_OTSAS|VÄLJUND_LIIGA_PIKK)$/.test(v.teade) ? v.teade : "";
+  return { title: v.tyyp === "Timeout" ? "Programm ei lõpetanud" : v.tyyp + (v.rida ? " · rida " + v.rida : ""), msg, raw, line: v.rida };
+}
+function errHTML(v) {
+  const e = errInfo(v); if (!e) return "";
+  return '<div class="errbox"><b>' + esc(e.title) + "</b><p>" + esc(e.msg) + "</p>" + (e.raw ? '<p class="muted">Pythoni teade: <code>' + esc(e.raw) + "</code></p>" : "") + "</div>";
+}
+
+/* ---------- testimine ---------- */
+const norm = s => s.toLowerCase().replace(/\s+/g, " ").trim();
+const numsIn = s => (s.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+function checkTest(t, r) {
+  if (r.viga) { const e = errInfo(r.viga); return "Programm peatus veaga: " + e.title; }
+  const p = norm(r.puhas);
+  if (t.nums) {
+    const got = numsIn(r.puhas), used = got.map(() => false);
+    for (const e of t.nums) {
+      const tol = Number.isInteger(e) ? 1e-9 : 0.011;
+      const i = got.findIndex((g, k) => !used[k] && Math.abs(g - e) <= tol);
+      if (i < 0) return "Väljundist ei leitud arvu " + e + ".";
+      used[i] = true;
+    }
+  }
+  if (t.numsNot) { const got = numsIn(r.puhas); for (const e of t.numsNot) if (got.some(g => Math.abs(g - e) < 1e-9)) return "Väljundis ei tohiks olla arvu " + e + " (see päev ei vasta tingimusele)."; }
+  if (t.nonempty && !p) return "Programm ei väljastanud midagi, aga siin oleks vaja sobivat teadet.";
+  for (const h of t.has || []) if (!p.includes(norm(h))) return "Väljundis peaks olema „" + h + "“.";
+  for (const h of t.hasnt || []) if (p.includes(norm(h))) return "Väljundis ei tohiks olla „" + h + "“.";
+  for (const h of t.once || []) { const c = p.split(norm(h)).length - 1; if (c !== 1) return "„" + h + "“ peaks väljundis olema täpselt üks kord (praegu " + c + ")."; }
+  for (const fn in t.fileHas || {}) {
+    if (!(fn in r.failid)) return "Faili " + fn + " ei tekkinud.";
+    for (const h of t.fileHas[fn]) if (!norm(r.failid[fn]).includes(norm(h))) return "Failis " + fn + " peaks olema „" + h + "“.";
+  }
+  for (const fn in t.fileHasnt || {}) for (const h of t.fileHasnt[fn]) if (fn in r.failid && norm(r.failid[fn]).includes(norm(h))) return "Failis " + fn + " ei tohiks olla „" + h + "“.";
+  return null;
+}
+const FORBID = [[/\b(max|min|sum|sorted|reversed|enumerate|zip)\s*\(/g, f => f + "()"], [/\.(sort|index|count|pop|remove|insert|extend|reverse|copy|clear)\s*\(/g, f => "." + f + "()"]];
+function examWarn(code) {
+  let c = code.replace(/#[^\n]*/g, "").replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, '""');
+  const w = new Set();
+  for (const [re, f] of FORBID) { let m; re.lastIndex = 0; while ((m = re.exec(c))) w.add(f(m[1])); }
+  const opens = (c.match(/\bopen\s*\(/g) || []).length;
+  const out = [];
+  if (w.size) out.push("Eksamil ei ole lubatud: " + [...w].join(", ") + ". Kirjuta see tsükliga.");
+  if (opens > 1 && !/["']w["']/.test(code)) out.push("Faili avatakse mitu korda, aga eksamil tohib faili lugeda ainult üks kord.");
+  return out;
+}
+
+/* ---------- navigeerimine ---------- */
+let cur = null;
+function doneCount(m) { return m.ex.filter(e => S.done[e.id]).length; }
+function renderNav() {
+  const h = DATA.map(m => {
+    const d = doneCount(m), full = d === m.ex.length;
+    return '<a href="#' + m.id + '" class="' + (cur === m.id ? "act " : "") + (full ? "full" : "") + '"><span class="n">' + (full ? "✓" : m.nr) + "</span><span>" + esc(m.title) + "</span><small>" + d + "/" + m.ex.length + "</small></a>";
+  }).join("") + '<hr><a href="#liivakast" ' + (inFrame || cur === "liivakast" ? "" : 'target="_blank" rel="noopener" ') + 'class="' + (cur === "liivakast" ? "act" : "") + '"><span class="n">›_</span><span>Liivakast' + (inFrame || cur === "liivakast" ? "" : ' <span class="ext">↗ uus vaheleht</span>') + '</span><small></small></a><button class="reset" id="reset">Kustuta edenemine</button><p class="save">Sinu edenemine salvestub selles brauseris. Kui jagad faili kellegagi, alustab tema tühjalt lehelt ja tema edenemine salvestub tema arvutis.</p>';
+  $("#nav").innerHTML = h;
+  const done = ALL.filter(e => S.done[e.id]).length;
+  $("#pdone").textContent = done; $("#ptot").textContent = "/ " + ALL.length + " ülesannet lahendatud";
+  $("#pbar").style.width = (100 * done / ALL.length) + "%";
+  const r = $("#reset"); let armed = false;
+  r.onclick = () => {
+    if (!armed) { armed = true; r.textContent = "Kas oled kindel? Vajuta uuesti"; setTimeout(() => { armed = false; r.textContent = "Kustuta edenemine"; }, 4000); return; }
+    S = fresh(); flush(); route();
+  };
+}
+function route() {
+  const h = location.hash.slice(1);
+  const id = h === "liivakast" || DATA.some(m => m.id === h) ? h : (S.last || "m1");
+  cur = id; if (id !== "liivakast") { S.last = id; save(); }
+  renderNav();
+  if (id === "liivakast") renderSand(); else renderModule(DATA.find(m => m.id === id));
+}
+window.addEventListener("hashchange", () => { route(); window.scrollTo({ top: 0 }); });
+
+/* ---------- moodul ---------- */
+function renderModule(m) {
+  const tab = S.tab[m.id] || "th";
+  $("#main").innerHTML = '<div class="mh"><h2>' + m.nr + ". " + esc(m.title) + "</h2><span>" + esc(m.prakt) + '</span></div><div class="tabs" role="tablist">' +
+    [["th", "Teooria"], ["qz", "Kontrolli ennast (" + m.quiz.length + ")"], ["ex", "Ülesanded (" + doneCount(m) + "/" + m.ex.length + ")"]]
+      .map(([k, t]) => '<button role="tab" data-t="' + k + '" class="' + (k === tab ? "act" : "") + '" aria-selected="' + (k === tab) + '">' + t + "</button>").join("") +
+    '</div><div id="body"></div>';
+  $("#main").querySelectorAll(".tabs button").forEach(b => b.onclick = () => { S.tab[m.id] = b.dataset.t; save(); renderModule(m); });
+  if (tab === "th") renderTheory(m); else if (tab === "qz") renderQuiz(m); else renderEx(m);
+}
+function decorateCode(root) {
+  root.querySelectorAll("pre.code code").forEach(c => { c.innerHTML = hl(c.textContent); });
+  root.querySelectorAll("pre.code.try").forEach(p => {
+    const b = document.createElement("button"); b.className = "tryb"; b.textContent = inFrame ? "Proovi liivakastis ›" : "Proovi liivakastis ↗";
+    b.onclick = () => { S.sand = $("code", p).textContent + "\n"; openSand(); };
+    p.after(b);
+  });
+}
+function renderTheory(m) {
+  const i = DATA.indexOf(m);
+  $("#body").innerHTML = '<div class="card th">' + m.theory + '<div class="ctl" style="margin-top:26px"><button class="btn chk" id="toq">Kontrolli ennast ›</button>' +
+    (i > 0 ? '<a class="btn" href="#' + DATA[i - 1].id + '" style="text-decoration:none">‹ Eelmine moodul</a>' : "") + "</div></div>";
+  decorateCode($("#body"));
+  $("#toq").onclick = () => { S.tab[m.id] = "qz"; save(); renderModule(m); };
+}
+
+/* ---------- küsimused ---------- */
+function renderQuiz(m) {
+  const right = m.quiz.filter(q => S.quiz[q.id] === q.a).length, answered = m.quiz.filter(q => q.id in S.quiz).length;
+  $("#body").innerHTML = '<div class="qs"><div class="qscore">' + (answered ? right + " / " + m.quiz.length + " õigesti" : "Lahenda kõigepealt peas, alles siis vali vastus. Testis ei saa koodi käivitada!") + "</div>" +
+    m.quiz.map((q, k) => {
+      const ans = S.quiz[q.id];
+      return '<div class="card q"><div class="qt">' + q.q.replace("<p>", "<p><b>" + (k + 1) + ".</b> ") + "</div>" + (q.code ? '<pre class="code"><code>' + esc(q.code) + "</code></pre>" : "") +
+        '<div class="opts">' + q.opts.map((o, j) => {
+          const cls = ans === undefined ? "" : j === q.a ? "good" : j === ans ? "wrong" : "";
+          return '<button class="opt ' + cls + '" data-q="' + q.id + '" data-j="' + j + '"' + (ans !== undefined ? " disabled" : "") + ">" + (q.oc ? "<pre>" + o + "</pre>" : o) + "</button>";
+        }).join("") + "</div>" +
+        (ans !== undefined ? '<div class="qex"><b class="v" style="color:var(' + (ans === q.a ? "--ok" : "--bad") + ')">' + (ans === q.a ? "Õige!" : "Mitte päris.") + "</b>" + q.ex + "</div>" : "") + "</div>";
+    }).join("") +
+    '<div class="ctl">' + (answered ? '<button class="btn" id="qre">Vasta uuesti</button>' : "") + '<button class="btn chk" id="toex">Ülesannete juurde ›</button></div></div>';
+  decorateCode($("#body"));
+  $("#body").querySelectorAll(".opt").forEach(b => b.onclick = () => { S.quiz[b.dataset.q] = +b.dataset.j; save(); const y = window.scrollY; renderQuiz(m); window.scrollTo({ top: y }); });
+  const re = $("#qre"); if (re) re.onclick = () => { m.quiz.forEach(q => delete S.quiz[q.id]); save(); renderQuiz(m); };
+  $("#toex").onclick = () => { S.tab[m.id] = "ex"; save(); renderModule(m); };
+}
+
+/* ---------- ülesanded ---------- */
+const fileEdits = {};
+function renderEx(m) {
+  let k = S.exi[m.id] || 0; if (k >= m.ex.length) k = 0;
+  const ex = m.ex[k];
+  const files = fileEdits[ex.id] || (fileEdits[ex.id] = Object.assign({}, ex.files));
+  $("#body").innerHTML = '<div class="chips">' + m.ex.map((e, j) =>
+    '<button class="chip ' + (j === k ? "act " : "") + (S.done[e.id] ? "ok" : "") + '" data-k="' + j + '"><i>' + (S.done[e.id] ? "✓" : j + 1) + "</i>" + esc(e.title) + "</button>").join("") + "</div>" +
+    '<div class="exg"><div class="card task"><div class="badges"><span class="bdg ' + (ex.kind === "paranda" ? "par" : "kir") + '">' + (ex.kind === "paranda" ? "Paranda vead" : "Kirjuta ise") + '</span><span class="bdg ex">Raskus ' + "●".repeat(ex.level) + "○".repeat(3 - ex.level) + "</span>" + (ex.exam ? '<span class="bdg ex">eksamireeglid</span>' : "") + "</div>" +
+    "<h3>" + esc(ex.title) + "</h3>" + ex.task + '<div id="hints"></div><div class="ctl"><button class="btn" id="hintb"></button>' + (ex.sol ? '<button class="btn" id="solb" disabled title="Kontrolli enne vähemalt korra">Näita lahendust</button>' : '<span class="muted">Kontrolltöö varianditel näidislahendust ei ole.</span>') + '</div><div id="sol" class="sol"></div><div id="res" class="res"></div></div>' +
+    '<div><div class="lbl">Kood <span>Ctrl+Enter käivitab · Tab taandab</span></div><div id="edh"></div>' +
+    Object.keys(files).map(n => '<div class="lbl">Andmefail: ' + esc(n) + '</div><p class="help">See on faili <code>' + esc(n) + '</code> sisu. Sinu programm loeb seda käsuga <code>open("' + esc(n) + '", encoding="UTF-8")</code>. Katsetamiseks võid sisu muuta või asendada see mõne teise andmefaili sisuga (kopeeri ja kleebi siia). Nupp „Kontrolli“ kasutab alati algset faili ja lisaandmeid.</p><textarea class="plain ff" aria-label="Faili ' + esc(n) + ' sisu" data-n="' + esc(n) + '" rows="' + Math.min(9, files[n].split("\n").length + 1) + '">' + esc(files[n]) + "</textarea>").join("") +
+    '<div class="lbl">Sisend <span>üks rida = üks input()</span></div><p class="help">Kui programm küsib <code>input()</code> abil andmeid, kirjuta vastused siia enne käivitamist, iga vastus eraldi reale.</p><textarea class="plain" id="inp" rows="3"></textarea>' +
+    '<div class="ctl"><button class="btn run" id="runb">▶ Käivita</button><button class="btn chk" id="chkb">✓ Kontrolli</button><button class="btn" id="rstb">Alusta otsast</button></div>' +
+    '<div class="lbl">Väljund</div><pre class="con" id="con"><span class="dim">Vajuta „Käivita“.</span></pre><div id="err"></div><div id="fout"></div><div id="warn"></div></div></div>';
+  $("#body").querySelectorAll(".chip").forEach(b => b.onclick = () => { S.exi[m.id] = +b.dataset.k; save(); renderEx(m); });
+  $("#inp").value = S.code[ex.id + ":in"] !== undefined ? S.code[ex.id + ":in"] : ex.inputs;
+  $("#inp").oninput = () => { S.code[ex.id + ":in"] = $("#inp").value; save(); };
+  $("#body").querySelectorAll(".ff").forEach(t => t.oninput = () => { files[t.dataset.n] = t.value; });
+  const ed = makeEditor($("#edh"), S.code[ex.id] !== undefined ? S.code[ex.id] : ex.start, v => { S.code[ex.id] = v; save(); showWarn(); }, () => runIt());
+  function showWarn() { const w = ex.exam ? examWarn(ed.get()) : []; $("#warn").innerHTML = w.map(x => '<div class="warn">⚠ ' + esc(x) + "</div>").join(""); }
+  showWarn();
+  let hn = 0;
+  function showHints() {
+    $("#hints").innerHTML = ex.hints.slice(0, hn).map((h, i) => '<div class="hint"><b>Vihje ' + (i + 1) + ".</b> " + h + "</div>").join("");
+    const b = $("#hintb"); b.textContent = hn < ex.hints.length ? "Vihje (" + (hn + 1) + "/" + ex.hints.length + ")" : "Vihjed otsas"; b.disabled = hn >= ex.hints.length;
+  }
+  showHints(); $("#hintb").onclick = () => { hn++; showHints(); };
+  const solb = $("#solb");
+  if (solb && S.code[ex.id + ":tried"]) solb.disabled = false;
+  if (solb) solb.onclick = () => {
+    $("#sol").innerHTML = '<div class="lbl">Näidislahendus</div><pre class="code"><code>' + hl(ex.sol) + '</code></pre><button class="btn" id="usesol">Pane redaktorisse</button> <span class="muted">Proovi enne ise ümber kirjutada.</span>';
+    $("#usesol").onclick = () => ed.set(ex.sol);
+  };
+  $("#rstb").onclick = () => { ed.set(ex.start); $("#inp").value = ex.inputs; delete S.code[ex.id + ":in"]; Object.assign(files, ex.files); $("#body").querySelectorAll(".ff").forEach(t => t.value = ex.files[t.dataset.n]); save(); };
+  function busy(b) { ["#runb", "#chkb"].forEach(s => $(s).disabled = b); }
+  async function runIt() {
+    busy(true); $("#con").innerHTML = '<span class="dim">' + (PY.state === "ok" ? "Töötab…" : "Ootan, kuni Python laeb…") + "</span>"; $("#err").innerHTML = ""; $("#fout").innerHTML = "";
+    try {
+      const inputs = $("#inp").value === "" ? [] : $("#inp").value.split("\n");
+      const r = await runPy(ed.get(), inputs, Object.assign({}, files));
+      $("#con").textContent = r.valjund || (r.viga ? "(väljundit ei tekkinud)" : "(programm ei väljastanud midagi)");
+      $("#err").innerHTML = errHTML(r.viga); ed.mark(r.viga && r.viga.rida);
+      $("#fout").innerHTML = Object.keys(r.failid).filter(n => files[n] !== r.failid[n]).map(n => '<div class="fout"><div class="lbl">Programm kirjutas faili: ' + esc(n) + '</div><pre class="out">' + esc(r.failid[n] || "(tühi)") + "</pre></div>").join("");
+    } catch (e) { pyFail($("#con")); }
+    busy(false);
+  }
+  async function checkIt() {
+    busy(true); S.code[ex.id + ":tried"] = 1; save(); if ($("#solb")) $("#solb").disabled = false;
+    const res = $("#res"); res.innerHTML = '<div class="tr">Kontrollin…</div>';
+    let all = true; const rows = [];
+    try {
+      for (let i = 0; i < ex.tests.length; i++) {
+        const t = ex.tests[i];
+        res.innerHTML = rows.join("") + '<div class="tr">Test ' + (i + 1) + "/" + ex.tests.length + "…</div>";
+        const code = ed.get() + (t.lisa ? "\n" + t.lisa + "\n" : "");
+        const r = await runPy(code, t.in || [], Object.assign({}, t.files || ex.files));
+        const why = checkTest(t, r); if (why) all = false;
+        const desc = (t.in && t.in.length ? "sisend: " + t.in.filter(x => x !== "").join(", ") : "") + (t.files ? (t.in && t.in.length ? " · " : "") + "teised andmed failis" : "") + (t.lisa ? "funktsioonide väljakutse" : "");
+        rows.push('<div class="tr ' + (why ? "no" : "ok") + '"><b>' + (why ? "✗" : "✓") + " Test " + (i + 1) + "</b>" + (desc ? ' <span class="muted">' + esc(desc) + "</span>" : "") +
+          (why ? "<div>" + esc(why) + "</div><pre>" + esc((r.valjund || "").slice(0, 1500)) + "</pre>" : "") + "</div>");
+        res.innerHTML = rows.join("");
+      }
+    } catch (e) { pyFail(res); busy(false); return; }
+    const warns = ex.exam ? examWarn(ed.get()) : [];
+    if (all) {
+      S.done[ex.id] = 1; save(); renderNav();
+      const nx = m.ex.findIndex((e, j) => j > k && !S.done[e.id]);
+      res.insertAdjacentHTML("afterbegin", '<div class="win"><b>Kõik testid läbitud!' + (warns.length ? " (vaata eksamireeglite märkust)" : "") + "</b>" +
+        (nx >= 0 ? '<button class="btn" id="nextb">Järgmine ülesanne ›</button>' : DATA.indexOf(m) < DATA.length - 1 ? '<a class="btn" style="text-decoration:none" href="#' + DATA[DATA.indexOf(m) + 1].id + '">Järgmine moodul ›</a>' : "") + "</div>");
+      const nb = $("#nextb"); if (nb) nb.onclick = () => { S.exi[m.id] = nx; save(); renderEx(m); window.scrollTo({ top: 0 }); };
+      $(".chip.act").classList.add("ok"); $(".chip.act i").textContent = "✓";
+    }
+    busy(false);
+  }
+  $("#runb").onclick = runIt; $("#chkb").onclick = checkIt;
+}
+function pyFail(el) {
+  el.innerHTML = PY.why === "csp"
+    ? '<div class="fail"><b>claude.ai vaates Python ei käivitu.</b><p>claude.ai turvareeglid ei luba lehel Pythonit alla laadida. Ava fail <b>python_algusest.html</b> oma arvutis tavalises brauseris (Chrome, Edge või Firefox), seal töötab kõik. Teooria, küsimused, vihjed ja lahendused töötavad ka siin.</p></div>'
+    : '<div class="fail"><b>Python ei käivitunud.</b><p>Pythoni laadimiseks on vaja internetiühendust (esimene laadimine on umbes 10 MB). Laadi leht uuesti või kopeeri kood Thonnysse.</p></div>';
+}
+
+/* ---------- liivakast ---------- */
+const sandFile = { name: "andmed.txt", text: "Mari;5\nJaan;4\n" };
+function renderSand() {
+  $("#main").innerHTML = '<div class="mh"><h2>Liivakast</h2><span>Siin saad vabalt katsetada</span></div><div class="exg"><div><div class="lbl">Kood <span>Ctrl+Enter käivitab</span></div><div id="edh"></div>' +
+    '<div class="lbl">Sisend <span>üks rida = üks input()</span></div><p class="help">Kui programm küsib <code>input()</code> abil andmeid, kirjuta vastused siia enne käivitamist, iga vastus eraldi reale.</p><textarea class="plain" id="inp" rows="3"></textarea>' +
+    '<div class="lbl">Andmefail</div><p class="help">1) Kirjuta ülemisse lahtrisse faili nimi. 2) Kopeeri alumisse kasti andmefaili sisu, näiteks kursuse lehelt (Ctrl+A, Ctrl+C ja siin Ctrl+V). 3) Programmis ava fail sama nimega: <code>open("andmed.txt", encoding="UTF-8")</code>.</p><input class="fname" id="fn" aria-label="Failinimi" placeholder="andmed.txt"><textarea class="plain" id="ft" rows="6" style="margin-top:6px" aria-label="Faili sisu" placeholder="Kopeeri andmefaili sisu siia…"></textarea>' +
+    '<div class="ctl"><button class="btn run" id="runb">▶ Käivita</button><button class="btn" id="clr">Tühjenda</button></div></div>' +
+    '<div><div class="lbl">Väljund</div><pre class="con" id="con"><span class="dim">Kirjuta kood ja vajuta „Käivita“.</span></pre><div id="err"></div><div id="fout"></div>' +
+    '<div class="card" style="margin-top:16px"><b>Nipid</b><ul class="muted" style="margin:6px 0 0;padding-left:20px"><li>Teooria näidete juures olev nupp „Proovi liivakastis“ toob koodi siia.</li><li>Faili sisu on programmile kättesaadav sellesama nimega, näiteks <code>open("andmed.txt")</code>.</li><li>Jälgimistabeli asemel võid tsüklisse panna <code>print(i, summa)</code> ja vaadata, kuidas väärtused muutuvad.</li></ul></div></div></div>';
+  const ed = makeEditor($("#edh"), S.sand || 'nimi = input("Mis su nimi on? ")\nprint("Tere,", nimi)\n', v => { S.sand = v; save(); }, () => run());
+  $("#inp").value = S.sandIn || "Mari"; $("#inp").oninput = () => { S.sandIn = $("#inp").value; save(); };
+  $("#fn").value = sandFile.name; $("#ft").value = sandFile.text;
+  $("#fn").oninput = () => sandFile.name = $("#fn").value; $("#ft").oninput = () => sandFile.text = $("#ft").value;
+  $("#clr").onclick = () => ed.set("");
+  async function run() {
+    $("#runb").disabled = true; $("#con").innerHTML = '<span class="dim">' + (PY.state === "ok" ? "Töötab…" : "Ootan, kuni Python laeb…") + "</span>"; $("#err").innerHTML = ""; $("#fout").innerHTML = "";
+    const fname = (sandFile.name || "").replace(/[^\w.\-]/g, "");
+    const files = fname ? { [fname]: sandFile.text } : {};
+    try {
+      const inputs = $("#inp").value === "" ? [] : $("#inp").value.split("\n");
+      const r = await runPy(ed.get(), inputs, files);
+      $("#con").textContent = r.valjund || (r.viga ? "(väljundit ei tekkinud)" : "(programm ei väljastanud midagi)");
+      $("#err").innerHTML = errHTML(r.viga); ed.mark(r.viga && r.viga.rida);
+      $("#fout").innerHTML = Object.keys(r.failid).filter(n => files[n] !== r.failid[n]).map(n => '<div class="fout"><div class="lbl">Programm kirjutas faili: ' + esc(n) + '</div><pre class="out">' + esc(r.failid[n] || "(tühi)") + "</pre></div>").join("");
+    } catch (e) { pyFail($("#con")); }
+    $("#runb").disabled = false;
+  }
+  $("#runb").onclick = run;
+}
+
+startPy();
+route();
+}
+</script>
+</body>
+</html>
