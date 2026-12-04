@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f5f3ea,#0e1620);--ink:light-dark(#15212d,#e4ebf2);--mut:light-dark(#5a6774,#97a6b5);
 --line:light-dark(#d9d4c2,#253445);--card:light-dark(#ffffff,#142130);--grid:light-dark(#e9e5d6,#132030);
---band:light-dark(#1f4466,#0f2538);--blue:light-dark(#2b5b84,#7db3e3);--yel:#ffd43b;--yelink:#3a2f00;
+--band:light-dark(#1f4466,#0f2538);--act:light-dark(#1f4466,#2f6a9c);--blue:light-dark(#2b5b84,#7db3e3);--yel:#ffd43b;--yelink:#3a2f00;
 --ok:light-dark(#1d7448,#5fd39a);--okbg:light-dark(#e3f4ea,#12301f);--bad:light-dark(#b3261e,#ff8f86);--badbg:light-dark(#fbe7e4,#3a1714);
 --edbg:light-dark(#fffdf5,#0b1520);--edgut:light-dark(#f1ede0,#0f1b28);
 --tk:light-dark(#8a2bb5,#d19bf2);--ts:light-dark(#1d7448,#9ad7a0);--tb:light-dark(#2b5b84,#82b4ff);--tn:light-dark(#b45309,#f6a06b);--tc:light-dark(#8b9098,#6c7d90);
@@ -38,6 +38,11 @@ header p{margin:4px 0 0;color:#c9d8e6;font-size:15px}
 .hstat{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.1);white-space:nowrap}
 .dot{width:9px;height:9px;border-radius:50%;background:#f0b429}.pill.on .dot{background:#5fd39a}.pill.err .dot{background:#ff8f86}
+.theme{display:inline-flex;background:rgba(255,255,255,.1);border-radius:99px;padding:3px;gap:2px}
+.theme button{border:0;background:none;color:#c9d8e6;border-radius:99px;padding:6px 12px;min-height:36px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.theme button[aria-pressed=true]{background:var(--yel);color:var(--yelink)}
+.theme svg{width:15px;height:15px;flex:none}
+@media(max-width:600px){.theme button span{display:none}.theme button{padding:6px 10px}}
 .prog{min-width:180px}.prog b{font:700 22px var(--hf)}.prog span{font-size:14px;color:#c9d8e6}
 .bar{height:8px;background:rgba(255,255,255,.16);border-radius:9px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--yel);border-radius:9px;transition:width .4s}
 /* raam */
@@ -45,7 +50,7 @@ header p{margin:4px 0 0;color:#c9d8e6;font-size:15px}
 nav{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
 nav a{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;color:var(--ink);text-decoration:none;min-height:44px;font-size:15.5px;line-height:1.25}
 nav a:hover{background:light-dark(#ece7d6,#17283a)}
-nav a.act{background:var(--band);color:#fff}
+nav a.act{background:var(--act);color:#fff}
 nav .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--hf);background:light-dark(#e4dfcc,#1d3042)}
 nav a.act .n{background:var(--yel);color:var(--yelink)}
 nav a.full .n{background:var(--ok);color:#fff}
@@ -57,7 +62,7 @@ main{padding:28px max(3.5vw,16px) 64px;background-image:linear-gradient(var(--gr
 .mh h2{font-size:clamp(26px,3.2vw,36px)}.mh span{color:var(--mut);font-size:14.5px}
 .tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;width:max-content;max-width:100%;overflow-x:auto;margin-bottom:22px}
 .tabs button{border:0;background:none;color:var(--ink);padding:9px 16px;border-radius:9px;min-height:42px;white-space:nowrap;font-weight:600;font-size:15px}
-.tabs button.act{background:var(--band);color:#fff}
+.tabs button.act{background:var(--act);color:#fff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,28px)}
 /* teooria */
 .th{max-width:860px}.th h3{font-size:22px;margin:30px 0 10px}.th h3:first-child{margin-top:0}.th p{margin:10px 0;max-width:70ch}
@@ -84,16 +89,16 @@ pre.out{background:light-dark(#f2f0e8,#0a121b);color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px 6px 10px;min-height:40px;font-size:14.5px;display:inline-flex;gap:8px;align-items:center}
 .chip i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
-.chip.act{border-color:var(--band);background:var(--band);color:#fff}.chip.act i{background:var(--yel);border-color:var(--yel);color:var(--yelink)}.chip.ok i{background:var(--ok);border-color:var(--ok);color:#fff}
+.chip.act{border-color:var(--act);background:var(--act);color:#fff}.chip.act i{background:var(--yel);border-color:var(--yel);color:var(--yelink)}.chip.ok i{background:var(--ok);border-color:var(--ok);color:#fff}
 .exg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .bdg{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
-.bdg.par{background:var(--yel);color:var(--yelink)}.bdg.kir{background:var(--band);color:#fff}.bdg.ex{border:1px solid var(--line);color:var(--mut);font-weight:600}
+.bdg.par{background:var(--yel);color:var(--yelink)}.bdg.kir{background:var(--act);color:#fff}.bdg.ex{border:1px solid var(--line);color:var(--mut);font-weight:600}
 .task h3{font-size:24px;margin-bottom:6px}.task p{margin:8px 0}
 .hint{margin-top:10px;padding:10px 14px;border-left:0;border-radius:10px;background:light-dark(#eef4fa,#14283b)}.hint p{margin:2px 0}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600;font-size:15px}
-.btn.run{background:var(--band);color:#fff;border-color:var(--band)}.btn.chk{background:var(--yel);color:var(--yelink);border-color:var(--yel)}
+.btn.run{background:var(--act);color:#fff;border-color:var(--act)}.btn.chk{background:var(--yel);color:var(--yelink);border-color:var(--yel)}
 .btn:disabled{opacity:.5;cursor:default}
 .lbl{font-size:13.5px;font-weight:700;color:var(--mut);margin:14px 0 5px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .lbl span{font-weight:400}
@@ -129,15 +134,20 @@ input.fname{font:15px var(--mono);background:var(--edbg);color:var(--ink);border
 @media(max-width:1100px){.exg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}
  nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;gap:6px;padding:10px 12px}
- nav a{grid-template-columns:30px auto;flex:none}nav a small,nav hr{display:none}.reset{display:none}}
+ nav a{grid-template-columns:30px auto;flex:none}nav a small,nav hr,nav .save,nav .ext{display:none}.reset{display:none}}
 @media(max-width:600px){:root{--es:16px}main{padding-top:18px}table{font-size:14px}header{padding-top:16px}}
 code,pre,textarea,input,.con,.gut,.edw pre,.edw textarea,pre.code,pre.out,.opt pre{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
 </style>
+<script>{const r=document.documentElement;r.dataset.orig=r.getAttribute("data-theme")||"";try{const t=localStorage.getItem("pyalgus-theme");if(t==="light"||t==="dark")r.setAttribute("data-theme",t);}catch(e){}}</script>
 </head>
 <body>
 <header>
  <div><h1>Python algusest<span class="caret"></span></h1><p>HKI5025.HK Programmeerimise alused · harjutuskeskkond</p></div>
- <div class="hstat"><span class="pill" id="pyst"><i class="dot"></i><span>Laen Pythonit…</span></span>
+ <div class="hstat"><div class="theme" role="group" aria-label="Taust">
+   <button data-th="light" title="Hele taust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span>Hele</span></button>
+   <button data-th="dark" title="Tume taust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Tume</span></button>
+   <button data-th="auto" title="Sama mis arvuti seadetes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Süsteem</span></button>
+  </div><span class="pill" id="pyst"><i class="dot"></i><span>Laen Pythonit…</span></span>
   <div class="prog"><b id="pdone">0</b> <span id="ptot">/ 0 ülesannet lahendatud</span><div class="bar"><i id="pbar" style="width:0"></i></div></div></div>
 </header>
 <div class="wrap"><nav id="nav" aria-label="Moodulid"></nav><main id="main"><p class="muted">Laen…</p></main></div>
@@ -660,6 +670,20 @@ function renderSand() {
     $("#runb").disabled = false;
   }
   $("#runb").onclick = run;
+}
+
+/* ---------- hele / tume ---------- */
+function theme(t) {
+  const r = document.documentElement;
+  if (t === "light" || t === "dark") r.setAttribute("data-theme", t);
+  else if (r.dataset.orig) r.setAttribute("data-theme", r.dataset.orig); else r.removeAttribute("data-theme");
+  try { localStorage.setItem("pyalgus-theme", t); } catch (e) {}
+  document.querySelectorAll(".theme button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.th === t)));
+}
+{
+  let t = "auto"; try { t = localStorage.getItem("pyalgus-theme") || "auto"; } catch (e) {}
+  document.querySelectorAll(".theme button").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.th === t)); b.onclick = () => theme(b.dataset.th); });
+  window.addEventListener("storage", e => { if (e.key === "pyalgus-theme") theme(e.newValue || "auto"); });
 }
 
 startPy();
